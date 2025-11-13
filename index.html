@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>◇ RITUAL ORB MINER ◇</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: radial-gradient(circle at center, #1a0033, #000);
+            color: #00ff88;
+            font-family: 'JetBrains Mono', monospace;
+            overflow: hidden;
+            height: 100vh;
+            user-select: none;
+        }
+        
+        /* Floating Particles */
+        .particles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+        
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: #00ffaa;
+            border-radius: 50%;
+            animation: float 15s infinite linear;
+            opacity: 0.7;
+        }
+        
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-10vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        /* Main Orb */
+        .orb-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            cursor: pointer;
+        }
+        
+        .main-orb {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #00ffff, #ff00ff, #ffff00, #00ff00);
+            position: relative;
+            animation: orbPulse 2s ease-in-out infinite;
+            box-shadow: 
+                0 0 50px rgba(0, 255, 255, 0.5),
+                0 0 100px rgba(255, 0, 255, 0.3),
+                inset 0 0 50px rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .main-orb:hover {
+            transform: scale(1.1);
+            box-shadow: 
+                0 0 80px rgba(0, 255, 255, 0.8),
+                0 0 150px rgba(255, 0, 255, 0.5),
+                inset 0 0 50px rgba(255, 255, 255, 0.2);
+        }
+        
+        .main-orb::before {
+            content: '';
+            position: absolute;
+            top: 20%;
+            left: 20%;
+            width: 60%;
+            height: 60%;
+            border-radius: 50%;
+            background: radial-gradient(circle at center, rgba(255, 255, 255, 0.3), transparent);
+            animation: shine 3s ease-in-out infinite;
+        }
+        
+        @keyframes orbPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        @keyframes shine {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.8; }
+        }
+        
+        /* Currency Display */
+        .currency-display {
+            position: absolute;
+            top: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid #00ff88;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 0 30px rgba(0, 255, 136, 0.5);
+        }
+        
+        .currency-amount {
+            font-size: 2.5rem;
+            color: #00ffff;
+            text-shadow: 0 0 20px #00ffff;
+            margin-bottom: 5px;
+        }
+        
+        .currency-symbol {
+            color: #ffff00;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+        
+        .mining-rate {
+            font-size: 0.9rem;
+            color: #00ff88;
+            margin-top: 10px;
+        }
+        
+        /* Shop Panel */
+        .shop-panel {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 300px;
+            background: rgba(0, 0, 0, 0.9);
+            border: 2px solid #ff00ff;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 0 30px rgba(255, 0, 255, 0.3);
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .shop-title {
+            text-align: center;
+            color: #ff00ff;
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            text-shadow: 0 0 15px #ff00ff;
+        }
+        
+        .shop-item {
+            background: rgba(255, 0, 255, 0.1);
+            border: 1px solid #ff00ff;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 10px 0;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .shop-item:hover {
+            background: rgba(255, 0, 255, 0.2);
+            transform: translateX(5px);
+        }
+        
+        .item-name {
+            color: #00ffff;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .item-description {
+            color: #cccccc;
+            font-size: 0.8rem;
+            margin-bottom: 10px;
+        }
+        
+        .item-price {
+            color: #ffff00;
+            font-weight: bold;
+            text-align: right;
+        }
+        
+        .item-owned {
+            background: rgba(0, 255, 136, 0.2);
+            border-color: #00ff88;
+        }
+        
+        /* Receipts Panel */
+        .receipts-panel {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 280px;
+            background: rgba(0, 0, 0, 0.9);
+            border: 2px solid #00ff88;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 0 30px rgba(0, 255, 136, 0.3);
+            max-height: 60vh;
+            overflow-y: auto;
+        }
+        
+        .receipts-title {
+            text-align: center;
+            color: #00ff88;
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+        }
+        
+        .receipt {
+            background: rgba(0, 255, 136, 0.1);
+            border: 1px solid #00ff88;
+            border-radius: 5px;
+            padding: 10px;
+            margin: 8px 0;
+            font-size: 0.8rem;
+        }
+        
+        .receipt-id {
+            color: #ffff00;
+            font-weight: bold;
+        }
+        
+        .receipt-details {
+            color: #cccccc;
+            margin-top: 5px;
+        }
+        
+        /* Click Effects */
+        .click-effect {
+            position: absolute;
+            pointer-events: none;
+            color: #ffff00;
+            font-weight: bold;
+            font-size: 1.5rem;
+            animation: floatUp 2s ease-out forwards;
+        }
+        
+        @keyframes floatUp {
+            0% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-100px) scale(1.5);
+            }
+        }
+        
+        /* Stats Panel */
+        .stats-panel {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.8);
+            border: 1px solid #00ff88;
+            border-radius: 10px;
+            padding: 15px;
+            display: flex;
+            gap: 30px;
+            font-size: 0.9rem;
+        }
+        
+        .stat {
+            text-align: center;
+        }
+        
+        .stat-label {
+            color: #888;
+            display: block;
+        }
+        
+        .stat-value {
+            color: #00ffff;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+        
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .shop-panel, .receipts-panel {
+                width: 90%;
+                left: 5%;
+                right: 5%;
+                top: auto;
+                bottom: 20px;
+                transform: none;
+                max-height: 200px;
+            }
+            
+            .shop-panel {
+                bottom: 240px;
+            }
+            
+            .currency-display {
+                top: 10px;
+            }
+            
+            .main-orb {
+                width: 150px;
+                height: 150px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Floating Particles -->
+    <div class="particles" id="particles"></div>
+    
+    <!-- Currency Display -->
+    <div class="currency-display">
+        <div class="currency-amount" id="currency-amount">0</div>
+        <div class="currency-symbol">$RITUAL</div>
+        <div class="mining-rate" id="mining-rate">⚡ Mining: +1 per tap</div>
+    </div>
+    
+    <!-- Main Mining Orb -->
+    <div class="orb-container" onclick="mineRitual(event)">
+        <div class="main-orb" id="main-orb">
+            <div class="orb-inner"></div>
+        </div>
+    </div>
+    
+    <!-- Shrine Shop -->
+    <div class="shop-panel">
+        <div class="shop-title">◇ SHRINE SHOP ◇</div>
+        
+        <div class="shop-item" onclick="buyItem('beatbuddy', 10)">
+            <div class="item-name">🥁 BeatBuddy Invocation</div>
+            <div class="item-description">Summon the techno rhythm priest for 5 minutes</div>
+            <div class="item-price">10 $RITUAL</div>
+        </div>
+        
+        <div class="shop-item" onclick="buyItem('sleepchain', 25)">
+            <div class="item-name">🎵 SleepChain 528Hz Session</div>
+            <div class="item-description">15-minute healing frequency immersion</div>
+            <div class="item-price">25 $RITUAL</div>
+        </div>
+        
+        <div class="shop-item" onclick="buyItem('portal', 50)">
+            <div class="item-name">🌀 arcII Portal Access</div>
+            <div class="item-description">Open dimensional gateway for 1 hour</div>
+            <div class="item-price">50 $RITUAL</div>
+        </div>
+        
+        <div class="shop-item" onclick="buyItem('mistr', 15)">
+            <div class="item-name">🧠 Mistr Mintr Archive</div>
+            <div class="item-description">Memory backup and consciousness index</div>
+            <div class="item-price">15 $RITUAL</div>
+        </div>
+        
+        <div class="shop-item" onclick="buyItem('frequency', 35)">
+            <div class="item-name">⚡ Premium Frequency Pack</div>
+            <div class="item-description">Unlock 432Hz, 741Hz, 963Hz channels</div>
+            <div class="item-price">35 $RITUAL</div>
+        </div>
+        
+        <div class="shop-item" onclick="buyItem('glitch', 20)">
+            <div class="item-name">📱 Glitch Meditation Suite</div>
+            <div class="item-description">Digital chaos therapy with visual effects</div>
+            <div class="item-price">20 $RITUAL</div>
+        </div>
+        
+        <div class="shop-item" onclick="buyItem('nft', 100)">
+            <div class="item-name">🏆 Ritual NFT Certificate</div>
+            <div class="item-description">Permanent blockchain record of your practice</div>
+            <div class="item-price">100 $RITUAL</div>
+        </div>
+    </div>
+    
+    <!-- Receipts Panel -->
+    <div class="receipts-panel">
+        <div class="receipts-title">📜 RITUAL RECEIPTS</div>
+        <div id="receipts-container">
+            <div class="receipt">
+                <div class="receipt-id">RECEIPT #000001</div>
+                <div class="receipt-details">
+                    Welcome Bonus<br>
+                    +100 $RITUAL<br>
+                    <small>Sacred initiation complete</small>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Stats Panel -->
+    <div class="stats-panel">
+        <div class="stat">
+            <span class="stat-label">Total Taps</span>
+            <span class="stat-value" id="total-taps">0</span>
+        </div>
+        <div class="stat">
+            <span class="stat-label">Rituals Purchased</span>
+            <span class="stat-value" id="rituals-bought">0</span>
+        </div>
+        <div class="stat">
+            <span class="stat-label">Sessions Today</span>
+            <span class="stat-value" id="sessions-today">1</span>
+        </div>
+    </div>
+
+    <script>
+        // Game State
+        let gameState = {
+            currency: 100, // Welcome bonus
+            totalTaps: 0,
+            ritualsBought: 0,
+            receipts: [],
+            ownedItems: new Set(),
+            lastVisit: Date.now(),
+            sessionsToday: 1
+        };
+        
+        // Load saved state
+        function loadGameState() {
+            const saved = localStorage.getItem('ritual-miner-state');
+            if (saved) {
+                gameState = {...gameState, ...JSON.parse(saved)};
+                
+                // Check if new day
+                const today = new Date().toDateString();
+                const lastVisit = new Date(gameState.lastVisit).toDateString();
+                if (today !== lastVisit) {
+                    gameState.sessionsToday = 1;
+                } else {
+                    gameState.sessionsToday += 1;
+                }
+            }
+            updateDisplays();
+        }
+        
+        // Save game state
+        function saveGameState() {
+            gameState.lastVisit = Date.now();
+            localStorage.setItem('ritual-miner-state', JSON.stringify(gameState));
+        }
+        
+        // Update all displays
+        function updateDisplays() {
+            document.getElementById('currency-amount').textContent = gameState.currency.toLocaleString();
+            document.getElementById('total-taps').textContent = gameState.totalTaps.toLocaleString();
+            document.getElementById('rituals-bought').textContent = gameState.ritualsBought;
+            document.getElementById('sessions-today').textContent = gameState.sessionsToday;
+            
+            // Update shop items
+            document.querySelectorAll('.shop-item').forEach(item => {
+                const itemName = item.getAttribute('onclick').match(/'([^']+)'/)[1];
+                if (gameState.ownedItems.has(itemName)) {
+                    item.classList.add('item-owned');
+                }
+            });
+        }
+        
+        // Mining function
+        function mineRitual(event) {
+            // Add currency
+            const mineAmount = Math.floor(Math.random() * 3) + 1; // 1-3 per tap
+            gameState.currency += mineAmount;
+            gameState.totalTaps += 1;
+            
+            // Visual feedback
+            createClickEffect(event, `+${mineAmount} $RITUAL`);
+            
+            // Orb pulse effect
+            const orb = document.getElementById('main-orb');
+            orb.style.transform = 'scale(1.2)';
+            setTimeout(() => {
+                orb.style.transform = 'scale(1)';
+            }, 150);
+            
+            // Update display
+            updateDisplays();
+            saveGameState();
+            
+            // Play audio feedback (if user has interacted with page)
+            playMineSound();
+        }
+        
+        // Create floating text effect
+        function createClickEffect(event, text) {
+            const effect = document.createElement('div');
+            effect.className = 'click-effect';
+            effect.textContent = text;
+            effect.style.left = event.clientX + 'px';
+            effect.style.top = event.clientY + 'px';
+            
+            document.body.appendChild(effect);
+            
+            setTimeout(() => {
+                document.body.removeChild(effect);
+            }, 2000);
+        }
+        
+        // Buy item function
+        function buyItem(itemName, cost) {
+            if (gameState.currency >= cost) {
+                gameState.currency -= cost;
+                gameState.ritualsBought += 1;
+                gameState.ownedItems.add(itemName);
+                
+                // Create receipt
+                const receipt = {
+                    id: Date.now(),
+                    item: itemName,
+                    cost: cost,
+                    timestamp: new Date().toLocaleString()
+                };
+                gameState.receipts.unshift(receipt);
+                
+                // Update displays
+                updateDisplays();
+                addReceipt(receipt);
+                saveGameState();
+                
+                // Activate the purchased item
+                activateItem(itemName);
+                
+                alert(`✨ ${getItemDisplayName(itemName)} activated! Check your receipts for the sacred transaction record.`);
+            } else {
+                alert(`❌ Insufficient $RITUAL! You need ${cost - gameState.currency} more tokens.`);
+            }
+        }
+        
+        // Get display name for items
+        function getItemDisplayName(itemName) {
+            const names = {
+                beatbuddy: 'BeatBuddy Invocation',
+                sleepchain: 'SleepChain 528Hz Session',
+                portal: 'arcII Portal Access',
+                mistr: 'Mistr Mintr Archive',
+                frequency: 'Premium Frequency Pack',
+                glitch: 'Glitch Meditation Suite',
+                nft: 'Ritual NFT Certificate'
+            };
+            return names[itemName] || itemName;
+        }
+        
+        // Activate purchased items
+        function activateItem(itemName) {
+            switch(itemName) {
+                case 'beatbuddy':
+                    playRhythmPattern();
+                    break;
+                case 'sleepchain':
+                    play528Hz();
+                    break;
+                case 'portal':
+                    openPortal();
+                    break;
+                case 'frequency':
+                    unlockFrequencies();
+                    break;
+                case 'glitch':
+                    startGlitchMeditation();
+                    break;
+            }
+        }
+        
+        // Add receipt to display
+        function addReceipt(receipt) {
+            const container = document.getElementById('receipts-container');
+            const receiptEl = document.createElement('div');
+            receiptEl.className = 'receipt';
+            receiptEl.innerHTML = `
+                <div class="receipt-id">RECEIPT #${receipt.id.toString().slice(-6)}</div>
+                <div class="receipt-details">
+                    ${getItemDisplayName(receipt.item)}<br>
+                    -${receipt.cost} $RITUAL<br>
+                    <small>${receipt.timestamp}</small>
+                </div>
+            `;
+            container.insertBefore(receiptEl, container.firstChild);
+            
+            // Keep only last 10 receipts
+            while (container.children.length > 10) {
+                container.removeChild(container.lastChild);
+            }
+        }
+        
+        // Audio functions (Web Audio API)
+        let audioContext = null;
+        
+        function initAudio() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+        
+        function playMineSound() {
+            try {
+                initAudio();
+                const osc = audioContext.createOscillator();
+                const gain = audioContext.createGain();
+                
+                osc.frequency.setValueAtTime(800, audioContext.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(1200, audioContext.currentTime + 0.1);
+                
+                gain.gain.setValueAtTime(0.1, audioContext.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.2);
+                
+                osc.connect(gain);
+                gain.connect(audioContext.destination);
+                osc.start();
+                osc.stop(audioContext.currentTime + 0.2);
+            } catch (e) {
+                // Audio not available
+            }
+        }
+        
+        function play528Hz() {
+            try {
+                initAudio();
+                const osc = audioContext.createOscillator();
+                const gain = audioContext.createGain();
+                
+                osc.frequency.setValueAtTime(528, audioContext.currentTime);
+                osc.type = 'sine';
+                
+                gain.gain.setValueAtTime(0.05, audioContext.currentTime);
+                
+                osc.connect(gain);
+                gain.connect(audioContext.destination);
+                osc.start();
+                
+                // Stop after 15 seconds
+                setTimeout(() => osc.stop(), 15000);
+            } catch (e) {
+                console.log('Audio activation requires user interaction');
+            }
+        }
+        
+        function playRhythmPattern() {
+            try {
+                initAudio();
+                const pattern = [1, 0, 1, 0, 1, 0, 0, 1];
+                let index = 0;
+                
+                const interval = setInterval(() => {
+                    if (pattern[index % pattern.length] && index < 32) { // 4 bars
+                        const osc = audioContext.createOscillator();
+                        const gain = audioContext.createGain();
+                        
+                        osc.frequency.setValueAtTime(80, audioContext.currentTime);
+                        osc.type = 'square';
+                        
+                        gain.gain.setValueAtTime(0.1, audioContext.currentTime);
+                        gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+                        
+                        osc.connect(gain);
+                        gain.connect(audioContext.destination);
+                        osc.start();
+                        osc.stop(audioContext.currentTime + 0.1);
+                    }
+                    
+                    index++;
+                    if (index >= 32) {
+                        clearInterval(interval);
+                    }
+                }, 200);
+            } catch (e) {
+                console.log('Audio activation requires user interaction');
+            }
+        }
+        
+        // Visual effects
+        function openPortal() {
+            const orb = document.getElementById('main-orb');
+            orb.style.background = 'radial-gradient(circle at center, #000, #ff00ff, #00ffff, #fff)';
+            orb.style.animation = 'orbPulse 0.5s ease-in-out infinite';
+            
+            setTimeout(() => {
+                orb.style.background = 'radial-gradient(circle at 30% 30%, #00ffff, #ff00ff, #ffff00, #00ff00)';
+                orb.style.animation = 'orbPulse 2s ease-in-out infinite';
+            }, 3000);
+        }
+        
+        function startGlitchMeditation() {
+            const body = document.body;
+            let glitchCount = 0;
+            
+            const glitchInterval = setInterval(() => {
+                if (glitchCount < 20) {
+                    body.style.filter = `hue-rotate(${Math.random() * 360}deg) contrast(${1 + Math.random()}`;
+                    setTimeout(() => {
+                        body.style.filter = 'none';
+                    }, 100);
+                    glitchCount++;
+                } else {
+                    clearInterval(glitchInterval);
+                }
+            }, 500);
+        }
+        
+        function unlockFrequencies() {
+            alert('🎵 Premium frequencies unlocked!\n432Hz - Earth Resonance\n741Hz - Awakening Intuition\n963Hz - Crown Chakra Activation');
+        }
+        
+        // Particle system
+        function createParticle() {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.style.left = Math.random() * 100 + 'vw';
+            particle.style.animationDelay = Math.random() * 15 + 's';
+            particle.style.animationDuration = (15 + Math.random() * 10) + 's';
+            
+            document.getElementById('particles').appendChild(particle);
+            
+            setTimeout(() => {
+                if (particle.parentNode) {
+                    particle.parentNode.removeChild(particle);
+                }
+            }, 25000);
+        }
+        
+        // Create particles continuously
+        setInterval(createParticle, 500);
+        
+        // Auto-save every 30 seconds
+        setInterval(saveGameState, 30000);
+        
+        // Initialize on page load
+        window.addEventListener('load', () => {
+            loadGameState();
+            
+            // Add some initial particles
+            for (let i = 0; i < 20; i++) {
+                setTimeout(createParticle, i * 100);
+            }
+        });
+        
+        // Prevent context menu on orb
+        document.getElementById('main-orb').addEventListener('contextmenu', e => e.preventDefault());
+    </script>
+</body>
+</html>
